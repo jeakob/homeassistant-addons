@@ -1,660 +1,539 @@
-# v0.107.0
+# v0.108.0
 > [!NOTE]
 > If you enjoyed this release, consider showing a token of appreciation by:
 > 
 > *   Pressing the “Star” button on [GitHub](https://github.com/TriliumNext/Trilium) (top-right).
 > *   Considering a one-time or recurrent donation to the [lead developer](https://github.com/eliandoran) via [GitHub Sponsors](https://github.com/sponsors/eliandoran) or [PayPal](https://paypal.me/eliandoran).
 
-> [!TIP]
-> For Linux users: Trilium is now available on [Flathub](https://flathub.org/en/apps/org.triliumnotes.Trilium)!
+Trilium can now be written in by hand. Handwriting notes, in beta, take a pen on a tablet or a drawing tablet, on ruled, grid or dotted paper, and can hold photos and PDFs to write over. OneNote pages with ink, RNote and Xournal++ documents are imported as handwriting notes.
 
-This is the release where a text note stops being a single document. Notes can be embedded, quoted and referenced inside other notes and edited where they appear, laid out in columns and tabs, and mixed with drawings, attached files and video. Tables in text notes get the tools they had been missing, from merged cells to sorting, and the old layout is gone, a year after the new one replaced it.
+Tablets get a new layout, with the note tree docked beside the note, the desktop's tabs and the right sidebar.
 
-Around the editor, the parts of the app that everyone touches were rebuilt: the context menus and the note autocomplete, the full search and the jump dialog, the launch bar and the tree. Shared pages look like the app again and render collections with their own views, and the calendar and geo map collections get the properties dialogs the board already had.
+Links can now point at a heading or an anchor instead of a whole note, in text and Markdown notes as well as in PDF, EPUB, Word and OpenDocument files. The Outline tab lists the headings of those files too, with a filter and a way to copy a reference to any of them. Text notes gain collapsible headings, aside blocks and a scrollbar that marks search results and colored text.
 
-The AI integration becomes something to trust with a real database: every tool call asks before it reads or changes a note, a ChatGPT Codex subscription can stand in for an API key, and local models get web search through a search engine of your choice. On phones, iOS has a new layout and both apps navigate without a sidebar.
+Vim users can now bring their habits to text notes, with a Vim mode that understands paragraphs, lists, tables and embedded content. Trilium also starts noticeably faster, on desktop and on phones.
+
+Android gets its first stable release, with its APK on the GitHub release. It syncs with a server of the same version and installs beside the nightly build, so moving from the nightly means syncing again or restoring a backup.
 
 ## 💡 Key highlights
 
-### The text editor became a block editor
+### Handwriting notes (beta)
 
-A text note used to be a document: one body of rich text, with other notes reachable only through links. It is now a composition. A note can embed another note and let you edit it where it sits, quote a few of its blocks and keep the quote current, or point at one paragraph of it instead of at the whole note.
+<figure class="image image-style-align-center"><img style="aspect-ratio:2304/1440;" src="https://raw.githubusercontent.com/TriliumNext/Trilium/refs/tags/v0.108.0/docs/Release%20Notes/Release%20Notes/v0.108.0_handwriting.webp" width="2304" height="1440"></figure>
 
-*   [Editable transclusion](https://github.com/TriliumNext/Trilium/pull/11926): an included text or code note is edited inside the host note with the full editor, and one undo history covers both.
-*   [Live excerpts](https://github.com/TriliumNext/Trilium/pull/11925) quote blocks of another note. They stay in sync, and an edit made in the excerpt is saved back to the source.
-*   [Block references](https://github.com/TriliumNext/Trilium/pull/12069) link to a paragraph, heading, table or range of blocks. The target opens scrolled to the block and highlighted, and on a shared page every block has a public link of its own.
+The new [Handwriting](https://docs.triliumnotes.org/user-guide/note-types/handwriting) note type is made for writing by hand with a pen, on a tablet or a drawing tablet. It stays responsive in notes holding a great deal of ink. It is in beta.
 
-Layout caught up with content. [Multicolumn layouts](https://github.com/TriliumNext/Trilium/pull/11958) put two to four columns side by side and stack them on narrow screens. [Drawing canvases](https://github.com/TriliumNext/Trilium/pull/11829) are sketched in place with Excalidraw and saved with the note. Files are [attached](https://github.com/TriliumNext/Trilium/pull/11795) in one step, as inline embeds for PDFs and spreadsheets or as links, and YouTube videos and web audio or video play inside the note. A block handle moves blocks, images and tables, a "+" on an empty line opens the slash commands, and one [link dialog](https://github.com/TriliumNext/Trilium/pull/12358) serves web links, note links and anchors from a popover at the cursor.
+*   Write on pages of ruled, grid or dotted paper, or on a canvas without bounds, with a pressure-sensitive pen, a highlighter and an eraser.
+*   Fingers pan and zoom while the pen writes, and a palm resting on the screen is ignored.
+*   Draw a line, a rectangle, a triangle, a circle or an arrow and hold the pen still at the end, and it becomes a clean shape.
+*   Add a photo or a screenshot, such as the exercise being worked on, and write over it.
+*   Add a PDF, such as the slides of a lecture, and write over its pages. A PDF note or attachment already in Trilium has _Annotate by hand_ in its menu.
+*   Drag a note from the note tree onto the paper to show it in a box.
+*   Collections and text notes show a picture of the note's first page.
+*   A Canvas note used for writing by hand can be converted into a handwriting note, which keeps its freehand strokes, its text, its images and its shapes.
+*   Documents of RNote (`.rnote`) and Xournal++ (`.xopp`), on their own or in a ZIP archive, are imported as handwriting notes, with their pen strokes, images and typed text.
 
-The include box itself was [reworked](https://github.com/TriliumNext/Trilium/pull/11798): a compact title row with a caption, fullscreen, a link from the embed to its note and back, Markdown included as source, split or preview, code with folding and line numbers, and resizing by dragging a corner or an edge.
+### Collapsible headings
 
-Contributed by @adoriandoran.
+A heading in a text note can now be collapsed to hide the content under it, up to the next heading of the same or a higher level, which makes a long note easier to work through one section at a time. Click the arrow at the end of the heading, or press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Enter</kbd> with the cursor in it.
 
-### Tables in text notes
+The collapsed state is saved with the note, and dragging a collapsed heading moves its section with it. Search in note, the table of contents and links to a heading still find the hidden content. See [Collapsible headings](https://docs.triliumnotes.org/user-guide/note-types/text/collapsible-headings) for the details.
 
-Tables were the editor's weak spot: no merged cells, no sorting, and anything past a few rows meant switching to a spreadsheet note. The [table context menu](https://github.com/TriliumNext/Trilium/pull/11774) now merges and unmerges cells, distributes columns, and inserts or deletes many rows and columns at once. A column sorts by its values, with dates, times, numbers and text detected and ordered per the note's language, and Alt+arrows move rows and columns while keeping merged cells and header rows intact.
+### Vim mode in text notes
 
-Wide tables scroll sideways under a sticky header, and on touch screens a column bar resizes and selects columns while corner handles select cell ranges. The insert form takes any size up to 1000 × 100, with header rows and columns.
+Code notes have had Vim key bindings for years, but text notes, where most of the writing in Trilium happens, had none. For anyone used to Vim, every text note meant putting that habit aside and going back to the mouse and the arrow keys. Vim users have asked for this since 2021, and now the time has finally come to make it real: text notes have a Vim mode of their own. It runs on the same Vim engine as code notes, so the commands work as they do there, and it understands the structure of rich text: a paragraph, a heading, a list item, a table cell and a line of code are each a line; an image, a diagram or an included note is one line that `j` and `k` stop on and `dd` deletes; and yanked text keeps its bold, links and colors when it is put back. Insert mode is the editor as it was, with its formatting shortcuts, slash commands and Markdown autoformatting.
 
-Contributed by @adoriandoran.
+Motions, operators, text objects, counts, repeating with `.`, registers, marks, macros, search and `:s` all work, inside included notes too. Trilium commands join them: `:w` saves the note, `:q` closes it, `gf` follows the link under the cursor, `za` folds a heading, list item or collapsible block, `:sort` sorts lines, `:ck` runs any editor command, and `"+y` copies to the system clipboard with the formatting. The status bar shows the mode, the keys of a pending command and macro recording, and `:`, `/` and `?` open the command line in place of the breadcrumb. Zen mode keeps both.
 
-### AI that asks before it acts
+Key hints help while you learn and stay quiet otherwise. Normal and Visual mode show their keys in the status bar, and a pause in the middle of a command shows the keys that can follow it. The command line completes command names with `Tab`, the search prompt tells how the pattern is read, and `Alt+F1` or a click on the mode lists every key. `Esc` in Normal mode switches between the keys and the breadcrumb, and the Key hints option turns them off.
 
-Two things kept many users away from the AI integration: paying per token, and handing a model write access to their notes. Both change in this release.
+Turn it on in Options → Text Notes → Features → Vim mode, on each device where you want it. The Vim badge in the status bar, or a `#vimMode` label, turns it on or off for a single note, and startup commands set up mappings such as `imap jk <Esc>`.
 
-ChatGPT Codex subscriptions, including the free plan, and OpenRouter join Claude Code, GitHub Copilot and Antigravity as providers, so an existing subscription can drive Trilium's chat. [Custom search engines](https://github.com/TriliumNext/Trilium/pull/11878) (Brave Search, Tavily, Exa, Serper, Perplexity, or a self-hosted SearXNG) give web search to local models and to providers that have none of their own, such as DeepSeek.
+### A faster start, on desktop and on phones
 
-[Before a tool runs](https://github.com/TriliumNext/Trilium/pull/12116), the chat shows what the AI is about to read or change and waits for you to allow or deny it, for that call or for the rest of the conversation. The Tools menu sets the default: always ask, ask only before changes, or never ask. It works the same with API keys and with subscription providers.
+Trilium now starts noticeably faster. It shows the launch bar, the tabs and the note tree first, and loads the rest only once you use it. This applies to phones too.
 
-### Shared pages look like the app
+The difference is largest on slower devices. Simulating a slower device on a 20 Mbit/s connection, a note is ready to edit in 2.5 s instead of 5.2 s on desktop, and in 2.3 s instead of 4.8 s on a phone. On a fast computer, it is ready about 30% sooner.
 
-A note shared to the web rendered in a theme of its own, and a shared collection appeared as a plain list of its children. Shared pages now use a [theme built from the app's own look](https://github.com/TriliumNext/Trilium/pull/11979), in light and dark, and a shared board, table, calendar or other collection renders with the same view it has inside Trilium.
+### Link directly to headings within notes
 
-Drawings appear as theme-aware SVG pictures instead of a download link, and every block of a shared note has a public link, copied from its block handle, that opens the page scrolled to that block.
+When you create a link to a note, you can choose a heading so the link opens at that section. This works with text notes, Markdown, PDF, EPUB, ODT, and DOCX.
 
-### Mobile without the sidebar
+### A layout made for tablets
 
-On a phone, the sidebar was both the note tree and the only way around the app, and it covered the note every time it opened. The iOS and Android apps get a [navigation system that does without it](https://github.com/TriliumNext/Trilium/pull/12279), and iOS gets a [layout redesigned](https://github.com/TriliumNext/Trilium/pull/12263) in the style of iOS 26.
+On a tablet, in either orientation, the [mobile version](https://docs.triliumnotes.org/user-guide/setup/mobile-frontend) now lays the screen out like the desktop version:
 
-While editing, the formatting toolbar floats over the note as a compact island, shown only while you type, and brings the widget, link and list toolbars along.
-
-## 🔄 Compatibility
-
-*   The sync protocol version went from 39 to 41: instances on different versions cannot sync with each other, so update the server and every desktop and mobile client together.
-    *   [The sync protocol was extended so that the reworked include notes sync without risking data loss between clients, which is why this release raises its version.](https://github.com/TriliumNext/Trilium/pull/11798)
-*   The database version went from 240 to 242: the database is migrated the first time this version opens it, after an automatic backup, and an earlier version refuses to open it afterwards.
-*   The Docker image has been reworked so that it can run as a non-root user. Look for the corresponding section in the [Docker setup documentation](https://docs.triliumnotes.org/user-guide/setup/server/installation/docker). ([#5790](https://github.com/TriliumNext/Trilium/issues/5790))
+*   The note tree is docked beside the note. A button in the launch bar hides it, and its edge can be dragged to resize it.
+*   The tabs are in the desktop's tab bar, and the launch bar has the desktop's launchers.
+*   The right sidebar is available, in place of the phone's note panel.
+*   Dialogs are centered on the screen, with their list on the left.
 
 ## 🚨 Breaking changes
 
-*   The old layout has been removed. It's been almost a year since the new layout was introduced and we believe it has been polished enough to see day-to-day use. For more information, see the [corresponding GitHub Discussions post](https://github.com/orgs/TriliumNext/discussions/11891).
-*   Multi-level `#sorted` values introduced in v0.106.0 must now write labels with `#`, as search's `orderBy` does: `#sorted="priority desc, dueDate"` becomes `#sorted="#priority desc, #dueDate"`. Values without `#` fall back to sorting by title. A single name (`#sorted=myOrder`) and property-only values (`dateModified desc, title`) are unaffected. See [Sorting Notes](https://docs.triliumnotes.org/user-guide/concepts/notes/sorting).
-*   `POST /etapi/auth/login` now requires a code if TOTP is enabled. Check the API documentation for more information.
-
-## 📱 Mobile improvements
-
-1.  [Android Tablet: Note menu not scrollable](https://github.com/TriliumNext/Trilium/issues/11106)
-2.  The text formatting toolbar on phones floats over the note as a compact island, shows only while editing, and brings the widget, link and list toolbars along. ([#12184](https://github.com/TriliumNext/Trilium/pull/12184), [#12187](https://github.com/TriliumNext/Trilium/pull/12187))
-3.  [The sidebar toggle does nothing on tablets](https://github.com/TriliumNext/Trilium/issues/12233) by @6801318d8d
-4.  [Android Back button exits the app instead of closing open menus](https://github.com/TriliumNext/Trilium/issues/12216)
-5.  [Mobile UI: Add a way to return to the currently open note](https://github.com/TriliumNext/Trilium/issues/12306)
-6.  [Table of Content visibility toggle for smartphone/mobile screens](https://github.com/TriliumNext/Trilium/issues/8974)
+*   For theme developers: the `--background-material` CSS variable no longer has an effect. Trilium now chooses the Mica or vibrancy backdrop itself, from the layout, and applies it only to the Next themes and to custom themes based on them with `#appThemeBase`. The `setBackgroundMaterial()` and `setVibrancy()` methods of `window.electronApi.window` were removed.
 
 ## 🐞 Bugfixes
 
-1.  [Searching protected notes failed on synced instances.](https://github.com/TriliumNext/Trilium/issues/8491)
-2.  Interface: [Keyboard shortcuts did not work on non-Latin layouts (Russian, Greek).](https://github.com/TriliumNext/Trilium/issues/11846)
-3.  [Sync could lose note modifications.](https://github.com/TriliumNext/Trilium/issues/12173)
-4.  Interface: [Opening Settings froze the app for about six seconds on Windows.](https://github.com/TriliumNext/Trilium/issues/12518)
-5.  Authentication: Logging in through OIDC failed since v0.105.0 behind Nginx Proxy Manager ("auth_verification cookie not found") and with Pocket ID. ([#11234](https://github.com/TriliumNext/Trilium/issues/11234), [#12301](https://github.com/TriliumNext/Trilium/issues/12301))
-6.  LLM: [Chrome and Edge crashed (STATUS_BREAKPOINT) when opening notes with the AI integration enabled.](https://github.com/TriliumNext/Trilium/issues/12021)
-7.  Markdown: [Importing Markdown turned any text containing `$` into a math equation.](https://github.com/TriliumNext/Trilium/issues/5682) by @SulimanAbdulrazzaq
+1.  Text editor: Clicking out of a link preview inside columns or tabs crashed the editor.
+2.  [0.108.0-rc1: Missing some texts for JavaScript notes](https://github.com/TriliumNext/Trilium/issues/12765) by @harrismalik
+3.  [The application freezes when opening the backend log.](https://github.com/TriliumNext/Trilium/issues/4175)
+4.  [Backlinks for block reference links miss context](https://github.com/TriliumNext/Trilium/issues/12843) by @tioannidis
+5.  [Attribute changes in the status bar popup are not saved (0.108.0-rc.1 regression)](https://github.com/TriliumNext/Trilium/issues/12862)
 
 <details>
-    <summary>Tree (6)</summary>
+    <summary>Text editor (18)</summary>
     <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11732">Left sidebar spacing is too large compared with the previous version at larger font sizes</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12220">Editing reopens collapsed ancestors with “Follow active note” disabled</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/7288">Ghost note remains when moving multiple notes into a newly created note (not yet a folder)</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11900">Expand/collapse subtree didn't work correctly in some circumstances</a></li>
-        <li>Adding sub-children to a note would not re-sort when <code>#sortFoldersFirst</code> was set.</li>
-        <li>Deleting the last item of the root would reveal the hidden notes.</li>
+        <li>Typing <code>/2</code> to <code>/4</code> in the slash command menu suggested the column layout before the heading of that level.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12552">Opening a note whose included notes include further notes, such as a journal built from templates, could freeze Trilium, as every level of includes rendered in full.</a></li>
+        <li>With a larger interface font size, &quot;Heading 3&quot; in the heading dropdown was smaller than the other headings.</li>
+        <li>Typing <code>/page</code> in the slash command menu suggested creating a child note before the page break.</li>
+        <li>The rows of a table scrolling under its sticky header rows showed through the header's top and bottom borders, and at display scales such as 125% or 150% the header's column dividers were drawn twice.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/9549">A Heading 1 in pasted text or in an existing note turned into a normal paragraph once the note was edited, and the table of contents listed it only in read-only mode.</a></li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/8280">Dragging text from a note onto its title deleted the text instead of moving it, and crashed the editor in Firefox.</a></li>
+        <li>Link previews disappeared from copied content.</li>
+        <li>Dragging a link preview by its content dropped a plain link instead of moving the preview.</li>
+        <li>The Up and Down arrow keys skipped lines holding only a link preview.</li>
+        <li>A link to an included note that showed as a link did not scroll to it, in text notes and on shared pages.</li>
+        <li>A note whose only content was a referenced empty paragraph or horizontal line was saved empty.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/2703">The note list opened by typing <code>@</code> stayed on screen after switching to another tab with the mouse.</a></li>
+        <li>In Firefox, selecting text by dragging past the edge of a note did not scroll the note.</li>
+        <li>In Firefox, selecting a link preview from right to left also selected the rest of the note.</li>
+        <li>On an iPad in Safari, the on-screen keyboard covered the formatting toolbar of a text note.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12740">Typing `<code> </code>`<code> </code>` opened an extended code block with the backticks inside, a new block needed a click before it took typing, Enter never left the block, and Backspace did not turn an empty block back into a paragraph.</a> by @gongfpp</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12837">With two text notes side by side, clicking the empty space below one of them placed the cursor at the end of the other one.</a> by @N1KHL</li>
     </ol>
 </details>
 
 <details>
-    <summary>Printing (3)</summary>
+    <summary>Search (3)</summary>
     <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11733">Print preview gets stuck and leaves an unresponsive dot/element</a></li>
-        <li>Some issues with printing: <a href="https://github.com/TriliumNext/Trilium/issues/9164">wide images would make scale the text too small</a>, keyboard shortcuts lacked styling and Gantt Mermaid charts would not render when printing on the browser.</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12313">Print/PDF ignores ~printCss when Trilium is served from a subpath (absolute /api URL 404s)</a> by @pcbeingused333</li>
+        <li>Searching for an empty quoted phrase (<code>&quot;&quot;</code>) failed with an error, and a <code>!=</code> search that included the flat text of attributes returned notes whose content contained the excluded word.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12601">Searching in Korean found the right notes but highlighted nothing in their titles and content, and Jump to showed no matched attribute.</a></li>
+        <li>The matched attributes on search result cards had no outline, so their shaded name ended in a corner with nothing around the value.</li>
     </ol>
 </details>
 
 <details>
-    <summary>Markdown (3)</summary>
+    <summary>General (9)</summary>
     <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/5682">Any markdown text containing $ gets converted into math equations during import</a> by @SulimanAbdulrazzaq</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11894">Content not reloaded when switching between markdown notes with preview mode enabled</a> by @drakeo338</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11936">Markdown Preview Mode: Table of Contents links do not navigate to headings</a></li>
+        <li>The consistency checks could hang while repairing a cycle in the note tree, and could not repair a note whose content was missing or empty, reporting it again on every run.</li>
+        <li>A Word document uploaded with a spreadsheet file type showed &quot;Empty spreadsheet.&quot; in its preview instead of its text.</li>
+        <li>An image was saved without compression when the worker process that would have compressed it had died while it was idle.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12555">Uploading a PNG with leftover data after the end of the image, such as some edited Android screenshots, failed to compress it and reported an error.</a></li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/6643">Keyboard shortcuts such as &lt;kbd&gt;Ctrl&lt;/kbd&gt;+&lt;kbd&gt;Alt&lt;/kbd&gt;+&lt;kbd&gt;2&lt;/kbd&gt; did not fire from the numpad, nor in Firefox on Windows on layouts where that key types a character with AltGr, such as German.</a></li>
+        <li>The backend log recorded a harmless &quot;ResizeObserver loop completed with undelivered notifications&quot; error, which read like a real problem.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12569">Opening an office document too large to preview said its file format was not supported, and the backend log recorded the refusal as an error with a stack trace.</a></li>
+        <li>Saving a note could overwrite changes made to it elsewhere in the meantime.</li>
+        <li>A restored revision could show broken drawings and images, and kept the backlinks of the content it replaced.</li>
     </ol>
 </details>
 
 <details>
-    <summary>Board (6)</summary>
+    <summary>Sync (2)</summary>
     <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11753">Kanban inherited attribute no longer showing</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11825">Kanban board doesn't display attributes with colon in name, possibly similar issues in more places</a> by @hippi345</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11749">Collapsed Kanban board title renders CJK characters upside-down</a></li>
-        <li>App slows down while a search is active in the board</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11949">Board timing issue when removing items</a> by @irontaek &amp; @eliandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12064">Deleted the 'Status' Attribute from Kanban keeps coming back</a> by @Rowee13</li>
+        <li>An option synced from another device for the first time was not picked up until the application restarted.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12622">Setting up a desktop app through &quot;Connect a desktop app&quot; stayed on &quot;Setting up options&quot; after the sync finished, instead of opening the knowledge base.</a></li>
     </ol>
 </details>
 
 <details>
-    <summary>Text editor (9)</summary>
+    <summary>Scripting (1)</summary>
     <ol>
-        <li>Several reference links in the same paragraph would display strangely in the backlinks view</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11978">Dragging an admonition as a block leaves an empty admonition in its place.</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11977">Copy Formatting causes editor restart when applying formatting to an entire list item</a> by @SwastikTripathi</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11650">Deleting an included note glitches out text selection</a> by @scottcampbelldata</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/6153">CKEditorError: marker-destroyed when editing during search</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12321">Under HTTP protocol, clicking the &quot;Copy Code&quot; fails to copy</a> by @SwastikTripathi</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12351">Math mode sticks with the same LaTeX code</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12394">Spellcheck marks formatted words as incorrect on Chromium</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12285">Cannot select text in pasted excerpt while editing a Text note</a></li>
+        <li>A script note with an HTML note among its children failed to run.</li>
     </ol>
 </details>
 
 <details>
-    <summary>General (2)</summary>
+    <summary>Server (2)</summary>
     <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11963">The standalone (in-browser) version could hang on the splash screen after a reload.</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12439">A background tab throttled by the browser could warn of a lost websocket connection that was not lost.</a> by @silverwzw</li>
+        <li>With <code>TRILIUM_LOG_DIR</code> set to the root of a drive (<code>/</code> or <code>C:\</code>), old log files were never deleted after the retention period.</li>
+        <li>The provided <code>docker-compose.yml</code> failed to start the container on hosts without <code>/etc/timezone</code>, such as Fedora, RHEL or Alpine.</li>
     </ol>
 </details>
 
 <details>
-    <summary>LLM (5)</summary>
+    <summary>ETAPI (2)</summary>
     <ol>
-        <li>Deleting a chat and starting a new conversation would replace the last one.</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/10883">AI Chat / LLM Notes Drop Output from Claude API</a> by @yzxcj797</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11422">safe_fetch.ts blocks Tailscale IPs</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12078"><code>set_attribute</code> silently replaces same-name labels</a> (by @eliandoran) and <a href="https://github.com/TriliumNext/Trilium/issues/12326">there is no way to create inheritable labels</a> (by @pcbeingused333)</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12487">Links in content written by the note tools were not recorded as links of the note.</a> by @Marceltov</li>
+        <li>Patching an image note through ETAPI with a <code>mime</code> that was not a string answered with a 500 error instead of a 400 validation error.</li>
+        <li>Requesting metrics in an unsupported <code>format</code> answered with a 500 error instead of a 400 that names the supported formats.</li>
     </ol>
 </details>
 
 <details>
-    <summary>Interface (8)</summary>
+    <summary>Import and export (8)</summary>
     <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11800">Some toast and error messages would display with HTML-escaped text</a></li>
-        <li>Note paths status bar would overflow on very large paths</li>
-        <li>Setup can get cutoff on smaller screens with large DPIs</li>
-        <li>Attachment list context menu tooltip cut off.</li>
-        <li>Open sidebar would leave a gap in zen mode.</li>
-        <li>RTL fixes: title bar buttons not correctly aligned on Windows and the arrow pointing in the wrong direction in the breadcrumb.</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12400">Legacy theme doesn't render the note badges</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12319">&quot;...&quot; menu state remains stale (shows attachment menu) after returning from attachment view to note</a> by @akasakariko</li>
+        <li>Importing from OneNote dropped a link, along with its text, when it followed another link to the same page.</li>
+        <li>A code note or code block whose text contained a fenced code block of its own was exported to Markdown with a fence that ended too early, so the content changed when imported back.</li>
+        <li>Importing a ZIP file broke included notes from outside the archive and changed text that matched the ID of an included note.</li>
+        <li>ZIP exports and imports turned links to a heading or a paragraph into links to the whole note.</li>
+        <li>Importing a ZIP file left the links and included notes of Markdown notes pointing at the original notes.</li>
+        <li>A ZIP export turned a link to an attachment of another note into a link to that note.</li>
+        <li>Links to a page or an annotation of a PDF opened only the PDF after a ZIP export and import.</li>
+        <li>Importing a ZIP export dropped relations to notes outside the archive, so the demo's Geo Map opened as a grid and an imported note lost its built-in template; with safe import off, relations to the database's own notes are now kept too.</li>
     </ol>
 </details>
 
 <details>
-    <summary>Code (2)</summary>
+    <summary>PDF (3)</summary>
     <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11799">Code note suggestions cut off on Safari for small notes</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11751">Find and replace does not work in Code notes</a></li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12556">PDFs that used CJK CMaps showed their Chinese, Japanese or Korean text blank, and CMYK images rendered with less accurate colors.</a></li>
+        <li><em>Copy reference</em> on a page or an annotation of a PDF could leave the clipboard unchanged in Safari.</li>
+        <li>After a PDF's content was replaced, the sidebar could keep the old document's pages, annotations, layers or attachments.</li>
     </ol>
 </details>
 
 <details>
-    <summary>Share (5)</summary>
+    <summary>Interface (20)</summary>
     <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11828">Clicking a ToC item on mobile would not dismiss the sidebar</a> by @perfectra1n</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11852">Keep notes hidden from the tree out of subpage lists</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11870">Close mobile panels when going back with the browser</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/10588">Shared note links do not contain full server URL when generated on desktop</a> (<a href="https://github.com/TriliumNext/Trilium/issues/8791">#8791</a>) by @jayhormes</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12043">Share would display the text content of a collection</a> by @StephenArg</li>
+        <li>Menus, buttons and other controls kept their default size when the interface font size was changed, and some balloons and tooltips grew twice as much.</li>
+        <li>The interface font size did not change the font list in the Fonts settings, the PDF sidebar, the help dialog, setting descriptions or the similar notes list.</li>
+        <li>At a large interface font size, the note tree's expand arrows and the path separators in the status bar sat below the text, the horizontal menu button filled its frame, and the Fonts dialog was cramped and drew its interface preview at the size twice over.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/8089">On browsers older than late 2023 (such as Firefox 115 ESR), much of the interface was unstyled, and typing in a text note logged &quot;intersection is not a function&quot; errors.</a></li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/11244">A new note created while a canvas, code or other non-text note was open sometimes left its title unselected, and typing into it lagged behind.</a></li>
+        <li>Sizes just under a unit boundary were shown as 1024 of the smaller unit, such as &quot;1024 KiB&quot; for a 1048575-byte file. They now read &quot;1 MiB&quot;.</li>
+        <li>A distance of 999.5 m or more but under 1 km, in the GPX preview and the map search results, read &quot;1,000 m&quot;. It now reads &quot;1 km&quot;.</li>
+        <li>The icon picker did not find icons of a custom icon pack whose search terms contain capital letters (searching <code>proxmox</code> missed an icon listed as <code>Proxmox</code>).</li>
+        <li>Following links to two attachments of one note in quick succession could show the first attachment instead of the second.</li>
+        <li>Copying to the clipboard reported success when the browser refused the copy.</li>
+        <li>After a failed copy, copying text could put the earlier content on the clipboard instead of the selection.</li>
+        <li>On a phone, tapping a highlight, a board column or a chat highlight in the note panel scrolled the note without closing the panel.</li>
+        <li>Text, code and Markdown attachments opened on their own could not be scrolled.</li>
+        <li>Backlinks did not update when links to the open note were added or removed.</li>
+        <li>On mobile, a text note shown as a note map or in another view left a blank band at the bottom, held for the hidden formatting toolbar.</li>
+        <li>On tablets, the highlight around the active split had its top-left corner cut off.</li>
+        <li>On a narrow phone, the back button in the note's title bar overlapped the note icon.</li>
+        <li>After a note's type was changed, the read-only badge kept showing the previous type's state until the note was opened again.</li>
+        <li>The note icon did not change after changing a note's type.</li>
+        <li>In a right-to-left language, the buttons floating over maps, diagrams and other notes were rounded on the inside of each group instead of at its ends.</li>
     </ol>
 </details>
 
 <details>
-    <summary>Search (10)</summary>
+    <summary>Table collection (1)</summary>
     <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11787">A few full search quirks</a> , such as search not accounting for accents when scoring results or the table view freezing when there was a large number of results.</li>
-        <li>Searching for a word containing <code>#</code> drops everything after the <code>#</code>.</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11130">Saved search: the &quot;Search now&quot; button does not run the saved search, it creates a new empty search note and shows every note in the instance</a> by @dajiaohuang</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11311">Tree Quick Search fails when / is in the middle of the query on some reverse proxies</a> by @maphew &amp; @eliandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11142">A query whose text starts with &quot;#&quot; never loads note sizes, so the same query answers differently depending on what was searched before it in that process</a> by @yzxcj797</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11964">Many unnecessary requests made when referencing a non-existent note in the search query.</a></li>
-        <li>Sometimes show the wrong result if typing too fast.</li>
-        <li>Open in all tabs doesn't automatically search for the text</li>
-        <li><code>AND</code> operator highlighted and searched for in an expression.</li>
-        <li>Auto-completion disappears on space</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Spreadsheet (2)</summary>
-    <ol>
-        <li>Paste from Excel brings in a custom font</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11897">Sorting criteria is unclickable</a></li>
-    </ol>
-</details>
-
-<details>
-    <summary>Calendar (2)</summary>
-    <ol>
-        <li>Calendar and geomap can crash when deleting a note that is highlighted.</li>
-        <li>Calendar hours would shift for a recurring event with an end date</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Attributes (3)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/6853">Aliases for Label/Relation definitions are not escaped</a> by @maphew</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12312">Promoted multi URL attribute values not clickable in interface</a> by @kleutzinger</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12382">RunOnAttributeChange OriginEntity is incorrect when attribute contains multiple values</a></li>
-    </ol>
-</details>
-
-<details>
-    <summary>Import and export (1)</summary>
-    <ol>
-        <li>Importing a ZIP archive containing notes without a title would give them an auto-generated title.</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Web clipper (1)</summary>
-    <ol>
-        <li>Clipping a page again would clone its note back into the clipper inbox, even after it had been moved elsewhere by @contributor</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Sync (1)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/5251">Always error connecting to sync server after wrong DNS configuration once</a></li>
-    </ol>
-</details>
-
-<details>
-    <summary>Mermaid (1)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11736">Issue with previews of Mermaid child notes</a></li>
-    </ol>
-</details>
-
-<details>
-    <summary>Drawing canvases (2)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12056">Referenced canvas note does not update after change</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/9484">Canvas flashes when drawing a shape</a> by @6801318d8d</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Desktop (2)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/9748">ENOENT: no such file or directory on macOS</a></li>
-        <li>Unable to extract text from scanned PDFs on the desktop app.</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Mind map (1)</summary>
-    <ol>
-        <li>Mind map didn't always render the node connections in quick edit and it could crash in some circumstances when switching between notes.</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Tabs (3)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11630">Scroll position in text note tabs is not preserved when switching away from the tab and back in specific conditions</a> by @scottcampbelldata</li>
-        <li>Tab bar gets clipped on browser PWAs</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12477">Temporary edit mode behaves inconsistently across tabs after refreshing</a></li>
-    </ol>
-</details>
-
-<details>
-    <summary>Render notes (2)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11847">Modal triggered from render note appearing behind title and backdrop</a> by @tollenceld</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12378">A JSX render note's own styles were not applied.</a> by @s31teg</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Quick edit (1)</summary>
-    <ol>
-        <li>Quick edit would not always display the promoted attributes.</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Table collection (3)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12225">Whole table row sometimes becomes draggable</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/8530">Table not visible on viewType=Table note</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12303">The New row and New column buttons of an embedded table did nothing.</a> by @DrakenKor</li>
-    </ol>
-</details>
-
-<details>
-    <summary>ETAPI (1)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12517">Note search ignored <code>orderDirection</code>.</a> by @pcbeingused333</li>
-    </ol>
-</details>
-
-## ✨ Improvements
-
-1.  Interface: Context menus and note autocomplete were rewritten from scratch. Menus gain [keyboard navigation](https://github.com/TriliumNext/Trilium/issues/1166) and better accessibility, no longer [clip](https://github.com/TriliumNext/Trilium/issues/5294), and the note tree menu is more compact. [Autocomplete](https://github.com/TriliumNext/Trilium/issues/5134) has a modern design, the command palette, link and relation pickers, `@`-mentions in text and Markdown notes and attribute value suggestions. ([#5493](https://github.com/TriliumNext/Trilium/issues/5493), [#11896](https://github.com/TriliumNext/Trilium/pull/11896), [#11833](https://github.com/TriliumNext/Trilium/pull/11833))
-2.  Text editor: [Theme-adaptive colors: text, highlight and table colors stay legible when switching light and dark themes](https://github.com/TriliumNext/Trilium/pull/11788) by @adoriandoran
-3.  Text editor: [Smarter paste: text copied from Chrome and Chromium-based applications (e.g. VS Code) is stripped of colors, backgrounds and table styling.](https://github.com/TriliumNext/Trilium/pull/11854)
-4.  Desktop: Meetings can be transcribed locally (experimental), with an on-device speech model downloaded on demand, live audio levels, a transcript card that can be copied and a consent reminder. ([#12079](https://github.com/TriliumNext/Trilium/pull/12079), [#12083](https://github.com/TriliumNext/Trilium/pull/12083), [#12101](https://github.com/TriliumNext/Trilium/pull/12101))
-5.  Collections: [Geo map properties dialog, with image maps set up graphically: pick an image note as the map (a fantasy world, a floor plan, a campus), choose between the image's own pixels and custom corner coordinates, toggle a dark style, and set the map style, scale, labels, clustering and nesting depth, all of which were hand-written `#map:*` attributes before.](https://github.com/TriliumNext/Trilium/issues/11928)
-6.  Calendar: The calendar collection catches up with the board: a properties dialog, attributes on events, and recurring events that [know their age](https://github.com/TriliumNext/Trilium/pull/11601).
-    *   The Calendar properties dialog lists the calendar's settings (hidden weekends, week numbers, time slots, archived notes) and its event templates in one place, and an Event attributes card chooses which attributes the events show and in what order. Attributes nobody has arranged stay off the events, so existing calendars keep their current chips.
-    *   The event context menu sets an event's attributes in place, as a board card's does, so a flag, state or date changes without opening the note.
-    *   A yearly event can show how many years it has recurred: with Yearly selected, the Repeats dropdown offers "Show the number of years in the title", which writes `#calendar:titleTemplate="${title} (${years})"` on the event. A birthday entered once in 1990 reads "Ana's birthday (36)" in 2026 and counts up every year.
-    *   Routine events (a daily stand-up, lunch) can be hidden from the month, year and list views through the properties dialog.
-7.  Performance: Faster everywhere: background and restored tabs load on first view and a tab switches on mouse press, Chromium and the desktop app no longer restyle the whole page on every change (about 30 ms each), scrolling is smoother, and handwriting on canvases has 97% fewer slow frames and uploads 80% less. ([#12189](https://github.com/TriliumNext/Trilium/pull/12189), [#12327](https://github.com/TriliumNext/Trilium/pull/12327), [#12283](https://github.com/TriliumNext/Trilium/pull/12283), [#12334](https://github.com/TriliumNext/Trilium/pull/12334), [#12324](https://github.com/TriliumNext/Trilium/pull/12324)) by @adoriandoran
-8.  Interface: Renamed: "Clone" is now "Copy" in the tree menu, with a tooltip explaining that it pastes as a clone ([#12230](https://github.com/TriliumNext/Trilium/pull/12230), by @adoriandoran); the "Boolean" promoted attribute type is now "Checkbox" ([#11738](https://github.com/TriliumNext/Trilium/issues/11738)); "Open note custom" is now "Open with", with a portal-based app picker on Linux, macOS support and a clearer notification when the note changed ([#7258](https://github.com/TriliumNext/Trilium/issues/7258), [#12418](https://github.com/TriliumNext/Trilium/issues/12418)).
-
-<details>
-    <summary>LLM (14)</summary>
-    <ol>
-        <li>Thought process now renders with Markdown formatting and in the right order.</li>
-        <li>Clicking an image in the conversation now displays a modal with the full image</li>
-        <li>Deepseek now displays the thinking process, better title generation and an effort selector. Refresh your models to apply the changes.<br>In addition, Deepseek added built-in search which is now integrated in Trilium.</li>
-        <li>Tool calls not properly displayed for subscription-based providers.</li>
-        <li>LLM can now change the note type and MIME.</li>
-        <li>Improved the display of tool calls and their results.</li>
-        <li>The LLM can now create render notes and other scripts more easily, with attributes disabled just like a safe import.</li>
-        <li>Improved title management for Claude Code, and process management of Antigravity &amp; other ACP-based providers.</li>
-        <li>Title generation would use the first configured provider instead of the selected one.</li>
-        <li>Use adaptive thinking for the Claude 5 models &amp; set Gemini chat defaults (<a href="https://github.com/TriliumNext/Trilium/pull/12168">#12168</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12176">#12176</a>) by @pcbeingused333</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12183">Keep the Claude Code model list current and dim the Options dialog under its confirmation</a> by @s31teg</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12192">Add a label to avoid exposing certain notes</a> by @BeatLink</li>
-        <li>Better understanding of the front-end and back-end APIs.</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12254">OpenRouter can now be used as a provider.</a></li>
-    </ol>
-</details>
-
-<details>
-    <summary>Text editor (39)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/8891">Math equations in text note: add a toggle to enable/disable the visual editor</a> by @Meinzzzz</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11757">Insert button opens a labeled menu with submenus for Mermaid diagrams, date/time and layouts</a> by @adoriandoran</li>
-        <li>Color palette reorganized into four greys and the 11 note hues, with &quot;Ab&quot; sample tiles (<a href="https://github.com/TriliumNext/Trilium/pull/11788">#11788</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12516">#12516</a>) by @adoriandoran</li>
-        <li>Attachment links get preview tooltips, the full attachment actions menu and a Download button (<a href="https://github.com/TriliumNext/Trilium/pull/11795">#11795</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12467">#12467</a>) by @adoriandoran</li>
-        <li>Include boxes reworked: Compact row, captions, hidden title, fullscreen, link to embed and back, no scroll capture (<a href="https://github.com/TriliumNext/Trilium/pull/11798">#11798</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12085">#12085</a>) by @adoriandoran</li>
-        <li>Resize includes, attachments and drawings to any width and height by dragging their corner or edges (<a href="https://github.com/TriliumNext/Trilium/pull/11829">#11829</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12435">#12435</a>) by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11925">Block drag handle in the fixed toolbar layout moves blocks, selections, images, tables and includes</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11959">Broken reference link are now shown with a distinct red color and icon and their original title instead of a generic <code>[missing text]</code>. Clicking on a broken reference links allows to easily fix it by replacing it with a fresh reference link.</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/1442">Preserve indentation copying rich text to plain-text</a></li>
-        <li>Content tabs: one scrolling title row, titles above or below, a More actions menu, delete all tabs (<a href="https://github.com/TriliumNext/Trilium/pull/12063">#12063</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12085">#12085</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12120">#12120</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12488">#12488</a>, <a href="https://github.com/TriliumNext/Trilium/pull/11941">#11941</a>) by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12085">Long tab and include titles stay on one line and scroll sideways</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12120">Arrow keys move the caret into an editable include and back out into the note</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12120">Keyboard editing of columns and tabs: move content between them, add and reorder them with Ctrl shortcuts</a> by @adoriandoran</li>
-        <li>Search in note also finds and replaces text inside included notes, and finds text on drawing canvases (<a href="https://github.com/TriliumNext/Trilium/pull/12120">#12120</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12488">#12488</a>) by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12126">Markdown in includes: source, split or preview mode, editable in place with a live preview</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12123">Mermaid diagrams can be embedded in text notes.</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12148">Mermaid diagrams render in the preview of included Markdown notes</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12148">One undo history for the note and everything edited in its embeds: code, Markdown, Mermaid, drawings</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/1719">Table borders in text notes are too bright on the dark theme</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/8622">Align list bullets with content</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12289">Text editor popups restyled to match the app: forms, color grids, emoji and special characters</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12318">Math dialog restyled, with resizable fields and tooltips that are no longer cut off</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12348">Extended code blocks (experimental): code-note editor inside text, 156 languages, folding, fast on long code. Enable it in Options → Advanced → Experimental Options.</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12353">Sort selection (experimental): sort list items, paragraphs, blocks or table rows by value. Enable it in Options → Advanced → Experimental Options.</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12358">Clear error boxes for deleted includes and for embeds from newer versions, which survive a save</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12358">New child note button: creates a note, links it at the cursor and opens it in quick edit</a> by @adoriandoran</li>
-        <li>YouTube videos as embeds: insert button, resizable, aligned, captioned, true aspect ratio, HD thumbnails (<a href="https://github.com/TriliumNext/Trilium/pull/12358">#12358</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12420">#12420</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12435">#12435</a>) by @adoriandoran</li>
-        <li>Block handle menu: insert above or below, cut, copy or delete whole blocks; &quot;+&quot; on empty lines opens slash commands (<a href="https://github.com/TriliumNext/Trilium/pull/12399">#12399</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12516">#12516</a>) by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12399">Link to a heading from the link dialog; the link follows the heading's text and jumps within the note</a> by @adoriandoran</li>
-        <li>Position embeds like images: align left, center or right, or wrap text around drawings, includes and videos (<a href="https://github.com/TriliumNext/Trilium/pull/12420">#12420</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12435">#12435</a>) by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12435">Paste button on the address fields of the link and video prompts</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12435">Resize handle hints and restyled selection chrome on embeds and widgets</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12467">Include note dialog opens next to the cursor; note fields stop popping suggestions on focus</a> by @adoriandoran</li>
-        <li>Link toolbar with a More actions menu, a right-click link menu, auto-filled page titles, unsafe URLs refused (<a href="https://github.com/TriliumNext/Trilium/pull/12467">#12467</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12516">#12516</a>) by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12480">Audio and video files from a web address play inside notes, loading nothing from the host until play</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12488">Link gets its own toolbar button; Footnote moves into the Insert menu</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12516">Ctrl+click or double-click follows a link in the current tab; clearer cursors over links</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12534">Simplify the sizes of embedded content to Compact, Resizable, Full and Expandable, and add a Default option that restores the original size</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12534">Make the math dialog resizable, and keep it open after a stray click while you edit a formula</a> by @adoriandoran</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Search (12)</summary>
-    <ol>
-        <li>Slight improvements to the quick search.</li>
-        <li>Tolerate parenthesized expressions that don't start with a <code>#</code> by @PloneMraz &amp; @eliandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11627">Rank the two-pass cut by depth, not by scan order</a> by @eliandoran &amp; @sxh313</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11874">Opening a saved search runs it, so one kept open as a dashboard no longer needs <em>Search now</em> after every start.</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11876">Search now supports looking for links (reference links or relations) and backlinks</a></li>
-        <li>Improved <code>note.mime</code> auto-completion.</li>
-        <li>The jump to note has been modernized with a fresh footer and a content preview.</li>
-        <li>Refreshed the design of the bulk actions with more a compact layout and auto-completion for label &amp; relation names, label values and suggestions for the execute script rule. (<a href="https://github.com/TriliumNext/Trilium/pull/12086">#12086</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12104">#12104</a>)</li>
-        <li>Improvement in performance when searching in a subset of note (ancestor)</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12189">Search parameters and bulk actions laid out as cards instead of tables</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12174">Full search has been reworked: improved layout, improved preview with expandable items. The original list view is also brought back.</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12287">Add an option to hide search actions from the text-selection context menu</a></li>
-    </ol>
-</details>
-
-<details>
-    <summary>Scripting (3)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11802">Improved the display of script errors</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12057">Render notes can now be printed.</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12141">Improved the user experience and performance of script auto-complete.</a></li>
-    </ol>
-</details>
-
-<details>
-    <summary>Tables in text notes (8)</summary>
-    <ol>
-        <li>Insert table form: type any size (up to 1000 × 100) and set header rows and columns (<a href="https://github.com/TriliumNext/Trilium/pull/11774">#11774</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12318">#12318</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12399">#12399</a>) by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11774">Move table rows and columns with Alt+arrow keys, keeping merged cells and header rows intact</a> by @adoriandoran</li>
-        <li>Table clipboard: paste as new rows above or below, copy only the selected cells, Copy and Paste submenus (<a href="https://github.com/TriliumNext/Trilium/pull/11774">#11774</a>, <a href="https://github.com/TriliumNext/Trilium/pull/11786">#11786</a>) by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11785">Table sorting by column, with dates, times, numbers and text detected and ordered per the note's language</a> by @adoriandoran</li>
-        <li>Touch table editing: a column bar to resize and select columns, corner handles to select cell ranges (<a href="https://github.com/TriliumNext/Trilium/pull/12077">#12077</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12085">#12085</a>) by @adoriandoran</li>
-        <li>Wide tables scroll sideways, header rows stay sticky, tables on phones keep their desktop width (<a href="https://github.com/TriliumNext/Trilium/pull/12077">#12077</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12085">#12085</a>) by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12085">Middle mouse button no longer selects table cells or starts a column resize</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12516">Table look: header shade per theme, selection in the note's hue, gutter-style column resizer</a> by @adoriandoran</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Markdown (2)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11850">Reference links can now easily be created via <code>[[</code> or <code>@</code>-mentions like on text notes, and they display as a chip with title and icon.</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12228">Preserve more code languages in Markdown import/export.</a></li>
-    </ol>
-</details>
-
-<details>
-    <summary>Tree (7)</summary>
-    <ol>
-        <li>Moving multiple items are now batched, making it a more efficient operation.</li>
-        <li>Duplicate now features a submenu to duplicate only the note without its children</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/10615">Sort Archived Notes Last</a></li>
-        <li>Peek the note tree as a floating panel in both layouts (Alt+[), with tree settings that apply instantly (<a href="https://github.com/TriliumNext/Trilium/pull/12189">#12189</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12217">#12217</a>) by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12217">Show all notes button above a hoisted tree</a> by @adoriandoran</li>
-        <li>Locked protected notes read &quot;Protected&quot; in the tree, tabs and breadcrumb instead of [protected] (<a href="https://github.com/TriliumNext/Trilium/pull/12230">#12230</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12260">#12260</a>) by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12288">Display density option for the note tree</a> by @adoriandoran</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Relation map (2)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/1650">Copy notes from tree and paste into relation map</a></li>
-        <li>The relation map was redesigned: cards show icons and note colors, clicking a note opens a side panel instead of leaving the map, and creating notes and relations is simpler.</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Interface (11)</summary>
-    <ol>
-        <li>Avoid the Dark Reader browser extension from affecting Trilium's dark themes.</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11978">Improved the design of the icon picker.</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12087">Aligned menu items that require user feedback to end in “…”.</a></li>
-        <li>The plus button on the tab bar now has a context menu to quickly enter workspaces.</li>
-        <li>Menu polish: pinned filter with a clear button, menus opening upward, steadier submenus, heading buttons (<a href="https://github.com/TriliumNext/Trilium/pull/12189">#12189</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12260">#12260</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12288">#12288</a>) by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12217">Leave full screen button in the tab bar; full screen also detected in the browser</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12217">Theme submenu in the global menu switches color scheme or theme without opening Options</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12190">Improved the layout of some dialogs such as the add link, include note and choose note type.</a></li>
-        <li>Back and forward history menu on right-click or hold; going forward after going back works again (<a href="https://github.com/TriliumNext/Trilium/pull/12230">#12230</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12260">#12260</a>) by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12230">Drop files from the computer onto a note's attachment list to upload them</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12260">Filterable child note menus in the breadcrumb</a> by @adoriandoran</li>
-    </ol>
-</details>
-
-<details>
-    <summary>PDF (1)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/8635">PDF: copy a reference link that brings you to a page or an annotation.</a></li>
-    </ol>
-</details>
-
-<details>
-    <summary>Quick edit (2)</summary>
-    <ol>
-        <li>The quick edit now has access to note badges, backlinks and a subset of the note actions. Scripts can also be run directly from the quick edit, including the possibility of accessing the API log.</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12175">Quick editor: improve the formatting toolbar on mobile and add a find in text function.</a></li>
-    </ol>
-</details>
-
-<details>
-    <summary>Drawing canvases (5)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/11982">Convert an image into a drawing canvas to annotate it, with the image locked as the background</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12189">A drawing shown in several places updates in place and never overwrites unsaved strokes</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12327">Thin pen stroke option for handwriting on canvases</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12488">Drawing canvases on phones: the note scrolls over them until a tool is picked, edge rail, bottom properties sheet</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12488">Zoom to fit and Reset zoom menu for drawings</a> by @adoriandoran</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Collections (3)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11709">Hide &quot;Add column&quot; button on Kanban board</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12100">Table, geomap &amp; board now have a maximum nesting depth to limit the items displayed to only children or any custom level of depth.</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12356">Presentation collection</a><ul><li>Slides keep a 16:9 shape and fit their content as the pane changes.</li><li>Web view notes can show their pages as presentation slides.</li><li>Board and table collections can fill a slide with their cards or rows.</li><li>Text and canvas slides can be edited directly in the presentation.</li><li>A slide sidebar lets presenters navigate and change the deck.</li><li>Canvas and code previews follow the page's color scheme and saved content.</li><li>Shared overlay controls can show menus and shortcuts in a consistent style.</li></ul></li>
-    </ol>
-</details>
-
-<details>
-    <summary>Share (3)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12063">Copy a public link to blocks of a shared note from the block handle</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12063">Drawings appear on shared pages as theme-aware SVG pictures instead of a download link</a> by @adoriandoran</li>
-        <li>Shared pages scroll to and highlight linked blocks and anchors without reloading (<a href="https://github.com/TriliumNext/Trilium/pull/12069">#12069</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12399">#12399</a>) by @adoriandoran</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Attributes (4)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/12075">Allow multi-value attributes to have duplicate values</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/5080">Templates can now have a custom title template for their newly created instance notes and they have a dedicated badge near the note actions with a configuration screen.</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/10797">Attributes in the right panel can now be selected and copied and pasted or deleted in bulk.</a></li>
-        <li>Improved the design of some promoted attributes such as the URL.</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Settings (2)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12105">Stop reloading the frontend after erases and consistency repairs.</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12189">Content languages managed as a list with a searchable picker</a> by @adoriandoran</li>
-    </ol>
-</details>
-
-<details>
-    <summary>General (2)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/5685">The in-app help has been rewritten to make use of “virtual notes”, meaning that they are no longer saved in the database, making sync and history cleaner. As a result, search can also be used.</a></li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/8372">PWA: Support sharing to the app via the Web Share Target API</a> by @bdolgov &amp; @eliandoran</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Code (7)</summary>
-    <ol>
-        <li>Included code shows in a read-only code editor with folding; language, word wrap and line numbers per include (<a href="https://github.com/TriliumNext/Trilium/pull/12126">#12126</a>, <a href="https://github.com/TriliumNext/Trilium/pull/12142">#12142</a>) by @adoriandoran</li>
-        <li>Improved the design of code notes, Markdown and Mermaid notes.</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12139">Code previews and shared code notes use the code editor's highlighter, theme and line numbers</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12182">Code editor Transform menu: sort, shuffle, dedupe lines, trim whitespace, change case, remove accents</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12182">Code status bar shows line, column and selection size; global line numbers toggle</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12189">Code languages in Options: add, remove and reorder them; new Trilium Search Query language</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12122">Mermaid gains a few more samples (event modeling, use case &amp; agent flow), as well as full syntax highlighting for all the 32 diagram types (from 7 diagram types previously supported).</a></li>
-    </ol>
-</details>
-
-<details>
-    <summary>Server (3)</summary>
-    <ol>
-        <li>The server now displays the network addresses it is listening on (except for Docker and not stored in the logs).</li>
-        <li>The server-side logs are colored.</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12217">Backend log highlights slow SQL queries and logs searches with their result counts</a> by @adoriandoran</li>
-    </ol>
-</details>
-
-<details>
-    <summary>Table collection (6)</summary>
-    <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/11728">Support built‑in note fields (createDate, modifiedDate)</a></li>
-        <li>Faster loading for large tables.</li>
-        <li>Tabular alignment for dates and numbers.</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/6518">A better way to open note titles</a></li>
-        <li>Small refresh of the design to make it more modern.</li>
-        <li>Checkboxes are now aligned with promoted attributes and are now easier to edit.</li>
+        <li>The rows of a table collection stayed at a fixed size, ignoring both the interface and the document font size.</li>
     </ol>
 </details>
 
 <details>
     <summary>Launch bar (4)</summary>
     <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12230">Drag notes from the tree onto the launch bar to add buttons for them</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12260">Bookmark folders become nested, filterable menus; any note on the launch bar can be shown as a folder</a> by @adoriandoran</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12260">Recently changed notes listed in the menus of the new tab button and the Recent Changes launcher</a> by @adoriandoran</li>
-        <li>Launch bar open mode: bookmarks open in a new tab, split, window or quick edit (<a href="https://github.com/TriliumNext/Trilium/pull/12327">#12327</a>, <a href="https://github.com/TriliumNext/Trilium/issues/11769">#11769</a>) by @adoriandoran</li>
+        <li>The icons of the vertical launch bar grew with the interface font size and no longer fit the bar, while the horizontal one kept its size.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/5713">With a legacy theme, or a custom theme not based on the TriliumNext theme, the launch bar could not be scrolled when its launchers did not fit, including the bottom bar on mobile.</a></li>
+        <li>The sync status icon in the launch bar sat lower than the other icons.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12782">The cog in the launch bar was labeled &quot;Settings&quot; while the page it opened was titled &quot;Options&quot;.</a></li>
     </ol>
 </details>
 
 <details>
-    <summary>Flatpak (6)</summary>
+    <summary>LLM (1)</summary>
     <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12232">Tray icon image not shown</a></li>
-        <li>Hide unsupported current location button for the Geomap</li>
-        <li>Encrypted backups are now supported.</li>
-        <li>Launcher now has an action to open in a new window.</li>
-        <li>Auto-launch should be functional.</li>
-        <li>AI: Subscription-based providers not working, now there is a way to get it to work via an optional permission override.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12563">Editing a note through the LLM chat or the MCP server saved a revision even when the note had <code>#disableVersioning</code>, set on it or inherited from a parent.</a></li>
     </ol>
 </details>
 
 <details>
-    <summary>Import and export (2)</summary>
+    <summary>Tables in text notes (2)</summary>
     <ol>
-        <li><a href="https://github.com/TriliumNext/Trilium/pull/12322">Export a single mind map note as .json instead of .dat</a> by @SwastikTripathi</li>
-        <li><a href="https://github.com/TriliumNext/Trilium/issues/4649">ETAPI imports accept <code>application/zip</code></a> by @junkerderprovinz</li>
+        <li>Tab in the last cell of a table added a row but put the caret after the table instead of in the new row.</li>
+        <li>Leaving a table with the arrow keys selected the whole table, so the next character typed replaced it; the caret now waits beside the table, where typing starts a paragraph.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Attributes (4)</summary>
+    <ol>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/11622">When editing a label value from a fixed list in the attribute list, the dropdown arrow covered the end of the selected value.</a></li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12677">Promoted attribute fields stayed empty, and checkboxes unchecked, when the note inherited its value from a parent or a template.</a></li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/11161">Turning a note off and back on in the Content Manager made its attributes non-inheritable, merged repeated values of the same attribute into one and moved them to the end of the attribute list.</a></li>
+        <li>Renaming a label or relation with a bulk action, or changing a relation's target in a promoted attribute or a table, made an inheritable attribute non-inheritable.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Mind map (1)</summary>
+    <ol>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/11230">A mind map exported as SVG showed no node text when opened in an image viewer.</a></li>
+    </ol>
+</details>
+
+<details>
+    <summary>Tree (6)</summary>
+    <ol>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/8660"><em>Unprotect subtree</em> removed encryption without asking, behind the same &quot;Start protected session&quot; prompt as <em>Protect subtree</em>; both now say what they do, and unprotecting asks for confirmation.</a></li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/6641">Creating a note reopened the collapsed parent of the note that was open, with &quot;Follow active note&quot; enabled.</a></li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12642">After sorting the top-level notes, the Up and Down keys in the note tree stopped partway through the list.</a></li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/3851">Dropping a note on the line just below an expanded note moved it out of that note, next to it, instead of making it the first child.</a></li>
+        <li>With the TriliumNext themes, note colors in the tree were shifted further from the chosen color than the theme intended.</li>
+        <li>On a tablet in the desktop layout, the note tree stopped short above the home indicator instead of scrolling under it.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Share (13)</summary>
+    <ol>
+        <li>A shared note with a template relation to a note whose ID started with <code>_template_</code> exposed that note's title and labels, including its <code>#shareCredentials</code>, to anonymous visitors.</li>
+        <li>Shared pages showed the whole note for an excerpt of a horizontal line or an empty paragraph.</li>
+        <li>Shared pages showed some Markdown notes as source code.</li>
+        <li>Links to an anchor in another shared note opened that note at its top.</li>
+        <li>Shared Markdown notes left out included notes and excerpts, and showed links by the ID of their note.</li>
+        <li>A link to an anchor scrolled to an anchor of the same name in an included note above it, on shared pages and in text notes.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/4880">On a server that syncs with another instance, the link of a shared note pointed at the other instance instead of the server it was shared from.</a></li>
+        <li>On narrow screens, shared pages kept text squeezed beside wrapped embeds instead of stacking them.</li>
+        <li>Mermaid diagrams in shared text notes and in HTML exports stayed as code instead of being drawn.</li>
+        <li>A wide Mermaid diagram on a shared page ran past the text and under the table of contents instead of shrinking to fit.</li>
+        <li>Shared notes ignored a <code>#shareCredentials</code> password inherited from a note outside the share.</li>
+        <li>Shared notes ignored a <code>#shareHiddenFromTree</code> label inherited from a note outside the share.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12857">Theme for Shared Kanboard in Dark Mode Inconsistent</a></li>
+    </ol>
+</details>
+
+<details>
+    <summary>Collections (6)</summary>
+    <ol>
+        <li>The list of child notes under a note loaded its previews before the note's own text, went blank while the text loaded, loaded every preview a second time, and grew row by row as the previews arrived; the tiles of the grid view and the cards of a note's list of attachments now have the same height from the start.</li>
+        <li>Opening a collection right after a table collection could leave it blank, without its toolbar or content, when its view had been saved before.</li>
+        <li>In a presentation, the sidebar thumbnail of a slide with a gradient background lost the theme's slide color, so in the dark theme its text was hard to read.</li>
+        <li>Dialogs opened from inside a note, such as a board column's limit, a collection's properties or the code languages, were covered by the dimmed background and could not be used.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12772">A PDF in a dashboard widget was cut off at a small height instead of filling the widget.</a></li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12673">The list view cut note titles short to make room for their labels (such as a web clipping's page URL), down to a few letters on a phone.</a></li>
+    </ol>
+</details>
+
+<details>
+    <summary>Spreadsheet (3)</summary>
+    <ol>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/11228">Previewing or importing an <code>.xlsx</code> file with dropdown lists over whole columns, as import templates often have, froze Trilium for up to half a minute and used hundreds of megabytes of memory, even for a small file.</a></li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12621">Spreadsheet loses conditional formatting sometimes</a></li>
+        <li>With the same spreadsheet open in two splits, pressing Enter in one moved the keyboard focus into the other.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Markdown (6)</summary>
+    <ol>
+        <li>In a Markdown note, the preview highlighted the wrong block and scrolled out of step after a collapsible block or other HTML written around Markdown.</li>
+        <li>A Markdown note did not render when its first heading held a character code that names no character.</li>
+        <li>Changes not saved yet were lost when the note was converted between text and Markdown elsewhere.</li>
+        <li>Text between dollar signs in a Markdown code block fenced with <code>~~~</code> or four backticks turned into placeholder text.</li>
+        <li>An included Markdown note shown in fullscreen ignored the preferred content width.</li>
+        <li>A code block whose last line was empty gained another empty line each time the note was exported to Markdown and imported again.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Tabs (1)</summary>
+    <ol>
+        <li>Starting Trilium added the note of every restored tab to the recent notes, and a tab opened in the background was added before it had been looked at.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Desktop (2)</summary>
+    <ol>
+        <li>With background effects on, the window briefly turned see-through while starting, before its Mica or vibrancy backdrop appeared, and switching the layout orientation kept the backdrop of the previous layout.</li>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/8008">Installing the RPM package blocked installing other Electron apps (such as Unity Hub) with a file conflict under <code>/usr/lib/.build-id</code>.</a></li>
+    </ol>
+</details>
+
+<details>
+    <summary>Flatpak (1)</summary>
+    <ol>
+        <li>The Flatpak app's icon looked squashed in app stores and launchers that show it at its largest size.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Board (1)</summary>
+    <ol>
+        <li>New cards did not appear on a board opened in quick edit.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Settings (2)</summary>
+    <ol>
+        <li>The font previews in the Fonts settings were drawn at the wrong size.</li>
+        <li>A backup taken by the setup screen was missing from the list of backups.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Authentication (1)</summary>
+    <ol>
+        <li>Stale session cookies left by a reverse proxy change caused &quot;Logged in session not found&quot; errors.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Calendar (1)</summary>
+    <ol>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12777">Calendar event popover opens behind the quick-edit popup</a></li>
+    </ol>
+</details>
+
+<details>
+    <summary>Drawing canvases (1)</summary>
+    <ol>
+        <li>Duplicating a canvas note left the copy without its images.</li>
+    </ol>
+</details>
+
+## ✨ Improvements
+
+1.  Text editor: [On new installations, following the link under the cursor moved from <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to <kbd>Alt</kbd>+<kbd>Enter</kbd>, so <kbd>Ctrl</kbd>+<kbd>Enter</kbd> on a link in a to-do item no longer both opened the link and toggled the item. Existing installations keep their shortcut, which can be changed in Options → Keyboard shortcuts.](https://github.com/TriliumNext/Trilium/issues/12561)
+2.  Import and export: Text notes can be exported as Word documents, optionally into a Word template chosen with `~docxTemplate`, and Word, OpenDocument Text and RTF documents can be converted into text notes from the note menu.
+
+<details>
+    <summary>Interface (6)</summary>
+    <ol>
+        <li><a href="https://github.com/TriliumNext/Trilium/issues/12548">Text notes can keep their title in the compact title bar instead of the large title above the content: set <em>Note title</em> to <em>Compact</em> in Options → Appearance.</a></li>
+        <li>A picture, drawing, PDF, video, audio file or Excel workbook attachment opened on its own now takes the full width of the window, as a note of the same kind does, and an office document in a note's list of attachments is no longer indented twice as far from the edges of its card as in the note list.</li>
+        <li>Stopped counting the attachments generated by Trilium in the status bar and the mobile note menu.</li>
+        <li>Added <em>Copy reference</em> and <em>Copy public link</em> to the headings of the outline.</li>
+        <li>Added the table of contents of Word, OpenDocument and EPUB files and of read-only PDFs to the Outline tab, with <em>Copy reference</em> on each heading.</li>
+        <li>Added a filter field to the Outline tab of the right sidebar.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Share (3)</summary>
+    <ol>
+        <li>Shared pages play an embedded or included video or audio file in the browser's player instead of offering it as a download.</li>
+        <li>Shared pages show an <em>Expandable</em> include collapsed under its title, as the app does, instead of showing all of its content.</li>
+        <li>Links to a heading of another note showed the heading on shared pages.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Spreadsheet (1)</summary>
+    <ol>
+        <li>An Excel workbook stored as a File note or opened as an attachment now opens in a read-only spreadsheet across the full width, with its sheets in tabs and a grid that stays fast however large the workbook is, instead of a converted page that froze on large files. In the note list and the list of attachments it is previewed by the top-left corner of its first sheet, reaching the edges of its card, and an office document shown again is taken from the cache instead of being converted again.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Text editor (11)</summary>
+    <ol>
+        <li>Add aside blocks for text notes: choose <em>Insert</em> → <em>Aside</em>, or type <code>/aside</code>, to set content apart in a box that the text can wrap around.</li>
+        <li>Make headings, code blocks and tables use the space beside an image that the text wraps around, instead of running under it or moving below it.</li>
+        <li>Add font and background colors to link previews.</li>
+        <li>Reorganized the <em>Insert</em> menu of the formatting toolbar and removed its <em>Internal link</em> entry, which the <em>Link</em> button already covers.</li>
+        <li>Made every code block an extended code block while the experimental <em>Extended code blocks</em> feature is on.</li>
+        <li>Added linking to a heading or an anchor of another note from the <em>Note</em> page of the link dialog.</li>
+        <li>Added linking to a heading or an anchor of a note from the <code>@</code> menu.</li>
+        <li>The link dialog and the <code>@</code> list offered the headings of a PDF as link targets, and a link to one opened the PDF at that heading.</li>
+        <li>The link dialog and the <code>@</code> list offered the headings and bookmarks of Word and OpenDocument text files and the table of contents of EPUB e-books as link targets, and a link to one opened the preview at that place.</li>
+        <li>Added lines on the scrollbar of text notes that mark the results of <em>Search in note</em>.</li>
+        <li>Added lines on the scrollbar of text notes that mark the text with a font or background color, in those colors, with an option to hide them.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Performance (1)</summary>
+    <ol>
+        <li>Read-only text notes open without loading the editor, and Vim mode and the highlighting of code blocks load only for a note that uses them.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Desktop (1)</summary>
+    <ol>
+        <li>The main window, and windows opened with <em>Open in new window</em>, now appear with the interface already complete, instead of showing an empty layout, then the tree fading in, during their first moments.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Tabs (1)</summary>
+    <ol>
+        <li>Dragging a tab out into a new window opens that window under the mouse cursor, with the tab under the pointer, instead of at a fixed spot on the screen.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>LLM (2)</summary>
+    <ol>
+        <li>When a web search provider or a model provider's endpoint could not be reached, the error said only &quot;fetch failed&quot; instead of why, such as a refused connection or an unreachable host.</li>
+        <li>Adding a web search provider now runs a test search and shows its first results or why it failed, and the AI provider and search provider setup offer <em>Retry</em> when they can't connect.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Markdown (2)</summary>
+    <ol>
+        <li>Added linking to a heading or an anchor of a note from the <code>@</code> menu and the link dialog.</li>
+        <li>Added linking to a paragraph of a Markdown note.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Code (2)</summary>
+    <ol>
+        <li>Colored the first 500 lines of long code previews instead of showing them all plain.</li>
+        <li>Code notes gained the Dracula, One Dark and Rosé Pine Dawn color schemes, and every existing scheme now has more readable contrast for its text, line numbers and selection.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Flatpak (1)</summary>
+    <ol>
+        <li>The Flatpak app has a new icon: the logo on a rounded light tile, as on the mobile app, sized like other app icons in app stores and launchers.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Quick edit (1)</summary>
+    <ol>
+        <li>Added a back button to quick edit, which returns to the previous note after following a link.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>General (1)</summary>
+    <ol>
+        <li>The demo document of a new installation has a &quot;Trip to Rome&quot; example that shows the newer note types and collections (board, calendar, table, dashboard, spreadsheet, PDF), and a presentation about Trilium.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Collections (1)</summary>
+    <ol>
+        <li>The list view shows a note's labels and relations as badges, as the jump to note results do.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Import and export (1)</summary>
+    <ol>
+        <li>OneNote pages with handwriting or drawings are imported as handwriting notes, with the ink, the text boxes and the images where they were on the page.</li>
+    </ol>
+</details>
+
+<details>
+    <summary>Launch bar (1)</summary>
+    <ol>
+        <li>The launch bar configuration popup has a maximize button that opens it in a tab.</li>
     </ol>
 </details>
 
 ## 📖 Documentation
 
-*   [Folders/Grroups to organize notes into](https://github.com/TriliumNext/Trilium/issues/11748)
-*   [The ETAPI and backend/frontend APIs are now documented as normal help notes, which means they are fully available offline.](https://github.com/TriliumNext/Trilium/issues/10804)
-*   [Missing link to cloned notes docs in Kanban Board docs](https://github.com/TriliumNext/Trilium/issues/12219)
-
-## 🌍 Internationalization
-
-1.  Vietnamese by @PhucDuong12345
-2.  Persian (Farsi) by @F50Ci37Y
-3.  Danish by @badstue
+*   The keyboard shortcuts page listed <kbd>Alt</kbd>+<kbd>M</kbd> for distraction-free mode; Zen mode is on <kbd>F9</kbd>.
 
 ## 🛠️ Technical updates
 
-1.  Reduced the bundle size by a few megabytes. ([#12335](https://github.com/TriliumNext/Trilium/pull/12335), [#12352](https://github.com/TriliumNext/Trilium/pull/12352))
-2.  Removed deprecated libraries such as the jQuery autocompleted.
-3.  [POST /login without password field hangs the request forever.](https://github.com/TriliumNext/Trilium/issues/11919)
-4.  [`FormTextArea` doesn't update when `currentValue` prop changes](https://github.com/TriliumNext/Trilium/issues/11822) by @hippi345
+1.  [Flatpak referencing an unsupported freedesktop platform](https://github.com/TriliumNext/Trilium/issues/12786)
 
 ## 🔒️ Security improvements
 
-1.  Synchronizing with a new device now requires TOTP if one is set. Existing synchronization is not affected. The secret length has also been increased but this affects new users only. ([#8209](https://github.com/TriliumNext/Trilium/issues/8209), [#8272](https://github.com/TriliumNext/Trilium/issues/8272), [#5650](https://github.com/TriliumNext/Trilium/issues/5650))
-2.  Update Node.js to v24.22.1 (CVE-2026-111497) ([#12223](https://github.com/TriliumNext/Trilium/issues/12223), [#12213](https://github.com/TriliumNext/Trilium/pull/12213)) by @UnknownObject000
-3.  Fixed a few low and medium-priority security reports regarding ETAPI.
-4.  Prevent large entries during ZIP import from crashing the app.
+1.  On the desktop app, a web page could send notes to the web clipper endpoint, and with DNS rebinding could plant a script that ran when the app next started.
+2.  A visitor of a shared note could use the share search to read the titles, labels and content of notes that were never shared, one character at a time.
+3.  On the desktop app with network access enabled, setting the initial password is now restricted to the desktop app itself.
+4.  A note script could read any file of the user through the backup download of the desktop app.
+5.  Note icons are validated more strictly before they are displayed.
+6.  The desktop application no longer opens program files from a note without asking.
+7.  Safe import also disables scripts and other active content set through Markdown front matter, Evernote tags and Notion, Anytype or Obsidian properties.
+8.  A note script could switch off the encryption of the desktop app's backups, and so could restoring an unencrypted backup.
+9.  Anonymized databases kept the two-factor secrets, the login sessions and removed text, and a failed anonymization left an unscrubbed copy in the list.
+10.  A quote, a backslash or a line break in the title of a note inside a script broke the script, and a crafted title could add code to it.
 
